@@ -16,7 +16,31 @@ class PaperSoundEngine {
   private dragFilter: BiquadFilterNode | null = null;
   private dragSource: AudioBufferSourceNode | null = null;
   private volume = 0.92;
+  private muted = typeof window !== 'undefined' && (() => {
+    try {
+      return localStorage.getItem('digital_and_books_muted_v1') === '1';
+    } catch {
+      return false;
+    }
+  })();
   private unlocked = false;
+
+  public isMuted(): boolean {
+    return this.muted;
+  }
+
+  public setMuted(next: boolean): void {
+    this.muted = next;
+    try {
+      if (next) localStorage.setItem('digital_and_books_muted_v1', '1');
+      else localStorage.removeItem('digital_and_books_muted_v1');
+    } catch {
+      // ignore storage errors
+    }
+    if (next && this.dragGain && this.ctx) {
+      this.dragGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.02);
+    }
+  }
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -100,7 +124,7 @@ class PaperSoundEngine {
 
   /** Continuous real-time paper rub sound while dragging/folding a sheet corner */
   public updateDragFriction(active: boolean, velocity: number, bendRatio: number): void {
-    if (!active) {
+    if (!active || this.muted) {
       if (this.dragGain && this.ctx) {
         this.dragGain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.04);
       }
@@ -151,6 +175,7 @@ class PaperSoundEngine {
    *  - Cushioned settle slap on landing
    */
   public playPageFlip(direction: 'forward' | 'backward' = 'forward', speed = 1): void {
+    if (this.muted) return;
     const ctx = this.ensureContext();
     if (!ctx || !this.pinkBuffer || !this.brownBuffer || !this.crispBuffer || !this.masterGain) {
       return;
@@ -286,6 +311,7 @@ class PaperSoundEngine {
 
   /** Heavy cardstock magazine cover turn */
   public playCoverThud(direction: 'forward' | 'backward' = 'forward'): void {
+    if (this.muted) return;
     const ctx = this.ensureContext();
     if (!ctx || !this.brownBuffer || !this.masterGain) return;
     const now = ctx.currentTime;
@@ -308,6 +334,7 @@ class PaperSoundEngine {
 
   /** Crisp brass/leather clasp unlatch or close snap */
   public playClaspLatch(opening = true): void {
+    if (this.muted) return;
     const ctx = this.ensureContext();
     if (!ctx || !this.masterGain) return;
     const now = ctx.currentTime;
@@ -343,6 +370,7 @@ class PaperSoundEngine {
 
   /** Soft muffled tug when reader tries to open a clasped cover */
   public playClaspTug(): void {
+    if (this.muted) return;
     const ctx = this.ensureContext();
     if (!ctx || !this.masterGain) return;
     const now = ctx.currentTime;

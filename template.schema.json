@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://digital-and-books.local/template.schema.json",
+  "title": "Digital & Books Template Pack",
+  "description": "Esquema oficial de plantillas compartibles (.template.json) para Digital & Books. Compatible con el importador de la pestaña Plantillas (página 50).",
+  "type": "object",
+  "required": ["schema", "name", "settings", "canvasMap"],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "digital-and-books-template/v1",
+      "description": "Identificador de versión del esquema."
+    },
+    "id": {
+      "type": "string",
+      "description": "Identificador corto opcional en kebab-case."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Nombre legible de la plantilla."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 240,
+      "description": "Descripción breve de qué tipo de obra o curso resuelve."
+    },
+    "exportedAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Fecha ISO opcional de exportación."
+    },
+    "settings": {
+      "type": "object",
+      "description": "Configuración visual de portada, broche, pasta trasera y efectos globales.",
+      "properties": {
+        "coverTheme": {
+          "type": "string",
+          "enum": [
+            "revista",
+            "piel-espresso",
+            "piel-burdeos",
+            "piel-bosque",
+            "piel-medianoche",
+            "lino-marfil"
+          ]
+        },
+        "defaultMagicEffect": {
+          "type": "string",
+          "enum": ["none", "butterflies", "sparkles", "petals", "fireflies", "confetti"],
+          "default": "none",
+          "description": "Se recomienda 'none' y aplicar efectos solo en páginas o tarjetas clave."
+        },
+        "hasClasp": {
+          "type": "boolean",
+          "description": "Activa el broche físico de latón en el canto derecho de la portada cerrada."
+        },
+        "claspLabel": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Texto accesible del broche (ej. 'Abrir broche', 'Abrir cuento')."
+        },
+        "backCoverBadge": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Etiqueta superior de la pasta trasera exterior."
+        },
+        "backCoverHeading": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Titular de la pasta trasera exterior."
+        },
+        "backCoverSynopsis": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Sinopsis o mensaje del autor visible al voltear el libro cerrado."
+        },
+        "backCoverFooter": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Pie editorial de la pasta trasera."
+        },
+        "showWaxSeal": {
+          "type": "boolean",
+          "description": "Muestra el sello de lacre con monograma en pasta trasera y firma."
+        }
+      },
+      "additionalProperties": false
+    },
+    "canvasMap": {
+      "type": "object",
+      "description": "Mapa de páginas ('1' a '50') con fondo opcional, efecto mágico puntual y lista de elementos.",
+      "patternProperties": {
+        "^(?:[1-9]|[1-4][0-9]|50)$": {
+          "$ref": "#/$defs/pageCanvasData"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "magicEffect": {
+      "type": "string",
+      "enum": ["none", "butterflies", "sparkles", "petals", "fireflies", "confetti"]
+    },
+    "pageCanvasData": {
+      "type": "object",
+      "required": ["elements"],
+      "properties": {
+        "blankBackground": {
+          "type": "boolean",
+          "description": "Si es true, reemplaza la plantilla editorial base por un lienzo limpio."
+        },
+        "backgroundColor": {
+          "type": "string",
+          "description": "Color hexadecimal de fondo cuando blankBackground está activo (ej. '#F9F5EC')."
+        },
+        "magicEffect": {
+          "$ref": "#/$defs/magicEffect",
+          "description": "Efecto mágico exclusivo al aterrizar en esta página."
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/canvasElement"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "canvasElement": {
+      "type": "object",
+      "required": ["id", "type", "x", "y", "width", "rotation", "opacity", "zIndex"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Identificador único dentro de la página."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["text", "image", "video", "emoji", "note", "quiz", "fact", "terminal"]
+        },
+        "x": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 98,
+          "description": "Posición horizontal del centro en porcentaje (50 = centrado)."
+        },
+        "y": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 98,
+          "description": "Posición vertical del centro en porcentaje (50 = centrado)."
+        },
+        "width": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 100,
+          "description": "Ancho en porcentaje de la página."
+        },
+        "rotation": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 1
+        },
+        "zIndex": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "text": { "type": "string" },
+        "fontFamily": {
+          "type": "string",
+          "description": "Playfair Display, Lora, Oswald, Caveat o IBM Plex Mono."
+        },
+        "fontSize": { "type": "number", "minimum": 12, "maximum": 140 },
+        "color": { "type": "string" },
+        "bgColor": { "type": "string" },
+        "bold": { "type": "boolean" },
+        "italic": { "type": "boolean" },
+        "textAlign": { "type": "string", "enum": ["left", "center", "right"] },
+        "mediaUrl": { "type": "string", "format": "uri" },
+        "borderRadius": { "type": "number", "minimum": 0, "maximum": 64 },
+        "emoji": { "type": "string" },
+        "noteTitle": { "type": "string" },
+        "notePlaceholder": { "type": "string" },
+        "notePaperStyle": {
+          "type": "string",
+          "enum": ["lined", "grid", "dotted", "blank"]
+        },
+        "heightPct": { "type": "number", "minimum": 16, "maximum": 88 },
+        "quizQuestion": { "type": "string" },
+        "quizOptions": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": { "type": "string" }
+        },
+        "quizCorrectIndex": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "quizExplanation": { "type": "string" },
+        "quizLockNext": { "type": "boolean" },
+        "factLabel": { "type": "string" },
+        "factText": { "type": "string" },
+        "factAccent": { "type": "string" },
+        "factMagicEffect": { "$ref": "#/$defs/magicEffect" },
+        "terminalTitle": { "type": "string" },
+        "terminalPrompt": { "type": "string" },
+        "terminalInstruction": { "type": "string" },
+        "terminalExpected": {
+          "type": "string",
+          "description": "Comando(s) exacto(s) esperado(s), uno por línea. No se ejecuta código real."
+        },
+        "terminalOutput": {
+          "type": "string",
+          "description": "Salida simulada que aparece en consola al escribir correctamente."
+        },
+        "terminalHint": { "type": "string" },
+        "terminalLockNext": { "type": "boolean" }
+      }
+    }
+  }
+}

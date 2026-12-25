@@ -24,12 +24,14 @@ import {
   saveReaderUnlocked,
 } from './utils/canvasStorage';
 import { checkPlayBillingEntitlement, purchaseViaPlayBilling } from './utils/playBilling';
+import { soundEngine } from './utils/soundEngine';
 import { Flipbook3D } from './components/Flipbook3D';
 import { CanvasEditorOverlay } from './components/CanvasEditorOverlay';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { ViewModeToggle, type BookViewMode } from './components/ViewModeToggle';
 
 const VIEW_MODE_KEY = 'digital_and_books_view_mode_v1';
+const BOOKMARK_KEY = 'digital_and_books_bookmark_v1';
 
 function loadViewMode(): BookViewMode {
   try {
@@ -39,6 +41,16 @@ function loadViewMode(): BookViewMode {
     // ignore storage errors
   }
   return 'spread';
+}
+
+function loadBookmarkPage(): number | null {
+  try {
+    const raw = Number(localStorage.getItem(BOOKMARK_KEY) ?? '');
+    if (Number.isFinite(raw) && raw >= 1 && raw <= TOTAL_PAGES) return Math.round(raw);
+  } catch {
+    // ignore
+  }
+  return null;
 }
 
 function readInitialPage(): number {
@@ -59,6 +71,8 @@ export default function App() {
     typeof window !== 'undefined' ? window.innerWidth < 860 : false
   );
   const [viewMode, setViewMode] = useState<BookViewMode>(() => loadViewMode());
+  const [bookmarkPage, setBookmarkPage] = useState<number | null>(() => loadBookmarkPage());
+  const [muted, setMuted] = useState<boolean>(() => soundEngine.isMuted());
   const [customVideos, setCustomVideos] = useState<Record<number, string>>({});
 
   // Persistent book customization & optional Stripe reader unlock state
@@ -278,6 +292,29 @@ export default function App() {
     [effectiveSingleMode, singlePageNumber, spreadIndex]
   );
 
+  const handleToggleMute = useCallback(() => {
+    setMuted((prev) => {
+      const next = !prev;
+      soundEngine.setMuted(next);
+      return next;
+    });
+  }, []);
+
+  const handleSaveBookmark = useCallback((pageNum: number) => {
+    setBookmarkPage(pageNum);
+    try {
+      localStorage.setItem(BOOKMARK_KEY, String(pageNum));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const handleJumpToPage = useCallback((pageNum: number) => {
+    const clamped = Math.max(1, Math.min(TOTAL_PAGES, Math.round(pageNum)));
+    setSinglePageNumber(clamped);
+    setSpreadIndex(pageToSpread(clamped));
+  }, []);
+
   const currentPageNumber = useMemo(() => {
     if (effectiveSingleMode) return singlePageNumber;
     const [left, right] = getSpreadPages(spreadIndex);
@@ -331,8 +368,18 @@ export default function App() {
         onPurchasePlayBilling={handlePurchasePlayBilling}
       />
 
-      {!editorOpen && !pinDialogOpen && !isNarrow && (
-        <ViewModeToggle mode={viewMode} onChange={handleViewModeChange} />
+      {!editorOpen && !pinDialogOpen && (
+        <ViewModeToggle
+          mode={viewMode}
+          currentPage={currentPageNumber}
+          bookmarkPage={bookmarkPage}
+          muted={muted}
+          isNarrow={isNarrow}
+          onChangeMode={handleViewModeChange}
+          onToggleMute={handleToggleMute}
+          onSaveBookmark={handleSaveBookmark}
+          onJumpToPage={handleJumpToPage}
+        />
       )}
 
       {/* PIN Gate opened exclusively from Page 50 */}
