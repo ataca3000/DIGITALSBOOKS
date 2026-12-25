@@ -1,0 +1,6 @@
+{
+  "name": "El Cronista Vivo",
+  "description": "Catálogo editorial digital hojeable de 50 páginas con fotografías en movimiento, física 3D de papel, sonido realista y reproductor embebible para redes sociales.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

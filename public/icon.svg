@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="coverBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2B2119" />
+      <stop offset="100%" stop-color="#14100C" />
+    </linearGradient>
+    <linearGradient id="goldFoil" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F2D794" />
+      <stop offset="50%" stop-color="#D4AE60" />
+      <stop offset="100%" stop-color="#9E7B34" />
+    </linearGradient>
+    <linearGradient id="parchment" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FBF6EC" />
+      <stop offset="100%" stop-color="#E7DAC1" />
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed dark espresso leather tile -->
+  <rect width="512" height="512" rx="96" fill="url(#coverBg)" />
+
+  <!-- Subtle outer double debossed gold border -->
+  <rect x="34" y="34" width="444" height="444" rx="70" fill="none" stroke="url(#goldFoil)" stroke-width="5" opacity="0.72" />
+  <rect x="52" y="52" width="408" height="408" rx="56" fill="none" stroke="url(#goldFoil)" stroke-width="2" stroke-dasharray="10 8" opacity="0.45" />
+
+  <!-- Open editorial book silhouette -->
+  <g transform="translate(256, 250)">
+    <!-- Soft shadow beneath pages -->
+    <path d="M-142,-58 Q-72,-92 0,-56 Q72,-92 142,-58 L142,96 Q72,64 0,98 Q-72,64 -142,96 Z" fill="#0B0806" opacity="0.55" transform="translate(0, 14)" />
+
+    <!-- Leather back cover rim -->
+    <path d="M-152,-62 Q-76,-98 0,-60 Q76,-98 152,-62 L152,102 Q76,68 0,104 Q-76,68 -152,102 Z" fill="#8B261D" stroke="url(#goldFoil)" stroke-width="4" />
+
+    <!-- Left page -->
+    <path d="M-136,-54 Q-68,-86 0,-50 L0,88 Q-68,54 -136,86 Z" fill="url(#parchment)" />
+    <!-- Right page -->
+    <path d="M0,-50 Q68,-86 136,-54 L136,86 Q68,54 0,88 Z" fill="url(#parchment)" />
+
+    <!-- Spine shadow crease -->
+    <rect x="-5" y="-52" width="10" height="140" fill="#1B1612" opacity="0.22" />
+
+    <!-- Editorial typography bars on left page -->
+    <line x1="-112" y1="-22" x2="-28" y2="-28" stroke="#8B261D" stroke-width="7" stroke-linecap="round" />
+    <line x1="-112" y1="0" x2="-28" y2="-6" stroke="#3A3027" stroke-width="4" stroke-linecap="round" opacity="0.6" />
+    <line x1="-112" y1="18" x2="-28" y2="12" stroke="#3A3027" stroke-width="4" stroke-linecap="round" opacity="0.5" />
+    <line x1="-112" y1="36" x2="-48" y2="31" stroke="#3A3027" stroke-width="4" stroke-linecap="round" opacity="0.45" />
+    <line x1="-112" y1="54" x2="-34" y2="49" stroke="#3A3027" stroke-width="4" stroke-linecap="round" opacity="0.45" />
+
+    <!-- Living photo play emblem on right page -->
+    <rect x="24" y="-32" width="88" height="66" rx="4" fill="#2A2018" stroke="url(#goldFoil)" stroke-width="3" />
+    <polygon points="58,-12 58,14 82,1" fill="url(#goldFoil)" />
+    <line x1="24" y1="52" x2="108" y2="46" stroke="#3A3027" stroke-width="4" stroke-linecap="round" opacity="0.55" />
+
+    <!-- Center gold bookmark ribbon -->
+    <path d="M-8,-56 L8,-56 L8,130 L0,118 L-8,130 Z" fill="url(#goldFoil)" />
+  </g>
+</svg>
